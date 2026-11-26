@@ -1,29 +1,10 @@
-import os
-from pymongo import MongoClient
-from dotenv import load_dotenv
+"""Legacy Mongo diagnostic, now read-only with credential-safe output."""
 
-load_dotenv()
-MONGO_URI = os.getenv("MONGO_URI")
-DB_NAME = "learnhub_db"
-COLLECTION_NAME = "chat_history"
+import sys
+from pathlib import Path
 
-def debug_mongo():
-    try:
-        client = MongoClient(MONGO_URI)
-        db = client[DB_NAME]
-        col = db[COLLECTION_NAME]
-        
-        print(f"Total docs in {COLLECTION_NAME}: {col.count_documents({})}")
-        
-        distinct_sessions = col.distinct("SessionId")
-        print(f"Distinct Sessions: {distinct_sessions}")
-        
-        # Look at one sample document
-        sample = col.find_one()
-        print(f"Sample Document: {sample}")
-        
-    except Exception as e:
-        print(f"Error: {e}")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from mongo_diagnostics import print_mongo_status
 
 if __name__ == "__main__":
-    debug_mongo()
+    print_mongo_status()

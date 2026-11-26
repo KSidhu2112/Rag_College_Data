@@ -1,29 +1,22 @@
-try:
-    from langchain.chains import ConversationalRetrievalChain
-    print("Success: ConversationalRetrievalChain")
-except ImportError as e:
-    print(f"Error: ConversationalRetrievalChain: {e}")
+"""Report availability of the application's local-only Python dependencies."""
 
-try:
-    from langchain.memory import ConversationBufferMemory
-    print("Success: ConversationBufferMemory")
-except ImportError as e:
-    print(f"Error: ConversationBufferMemory: {e}")
+from importlib.util import find_spec
 
-try:
-    from langchain.prompts import PromptTemplate
-    print("Success: PromptTemplate")
-except ImportError as e:
-    print(f"Error: PromptTemplate: {e}")
-
-try:
-    from langchain_community.vectorstores import FAISS
-    print("Success: FAISS")
-except ImportError as e:
-    print(f"Error: FAISS: {e}")
-
-try:
-    from langchain_google_genai import GoogleGenerativeAIEmbeddings, ChatGoogleGenerativeAI
-    print("Success: Google AI")
-except ImportError as e:
-    print(f"Error: Google AI: {e}")
+modules = {
+    "fastapi": "fastapi",
+    "pymongo": "pymongo",
+    "pdfplumber": "pdfplumber",
+    "langchain_ollama": "langchain_ollama",
+    "langchain_huggingface": "langchain_huggingface",
+    "langchain_community": "langchain_community",
+    "langchain_mongodb": "langchain_mongodb",
+    "sentence_transformers": "sentence_transformers",
+}
+missing = []
+for label, module in modules.items():
+    installed = find_spec(module) is not None
+    print(f"{'OK' if installed else 'MISSING'}: {label}")
+    if not installed:
+        missing.append(label)
+if missing:
+    raise SystemExit(1)

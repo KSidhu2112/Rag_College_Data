@@ -1,15 +1,17 @@
+"""Plain text list of models available from local Ollama."""
+
+import json
 import os
-import google.generativeai as genai
+import urllib.request
+
 from dotenv import load_dotenv
 
-load_dotenv(dotenv_path="backend/.env")
-api_key = os.getenv("GOOGLE_API_KEY")
-genai.configure(api_key=api_key)
-
-with open("available_models.txt", "w", encoding="utf-8") as f:
-    f.write("Available Models:\n")
-    try:
-        for m in genai.list_models():
-            f.write(f"{m.name} - {m.supported_generation_methods}\n")
-    except Exception as e:
-        f.write(f"Error: {e}\n")
+load_dotenv("backend/.env")
+url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/") + "/api/tags"
+try:
+    with urllib.request.urlopen(url, timeout=4) as response:
+        payload = json.loads(response.read().decode("utf-8"))
+    for model in payload.get("models", []):
+        print(model.get("name", "unknown"))
+except Exception as exc:
+    print(f"Ollama is unavailable [{type(exc).__name__}].")

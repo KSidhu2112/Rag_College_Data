@@ -1,32 +1,19 @@
+"""Verify the local 384-dimensional MiniLM embedding configuration."""
+
 import os
-from langchain_google_genai import GoogleGenerativeAIEmbeddings
+
 from dotenv import load_dotenv
+from langchain_huggingface import HuggingFaceEmbeddings
 
-load_dotenv(dotenv_path="backend/.env")
-api_key = os.getenv("GOOGLE_API_KEY")
-
-print("Testing LangChain Google AI Embeddings...")
-model_name = "gemini-embedding-001"
-print(f"Testing with model: {model_name}")
+load_dotenv("backend/.env")
+model_name = os.getenv("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
 
 try:
-    embeddings = GoogleGenerativeAIEmbeddings(
-        model=model_name,
-        google_api_key=api_key
-    )
-    result = embeddings.embed_query("Hello world")
-    print(f"Success! Vector length: {len(result)}")
-except Exception as e:
-    print(f"Error: {e}")
-
-model_name_2 = "models/gemini-embedding-001"
-print(f"Testing with model: {model_name_2}")
-try:
-    embeddings = GoogleGenerativeAIEmbeddings(
-        model=model_name_2,
-        google_api_key=api_key
-    )
-    result = embeddings.embed_query("Hello world")
-    print(f"Success! Vector length: {len(result)}")
-except Exception as e:
-    print(f"Error: {e}")
+    vector = HuggingFaceEmbeddings(model_name=model_name).embed_query("CVR placement report")
+    print(f"Embedding model: {model_name}")
+    print(f"Vector dimensions: {len(vector)}")
+    if len(vector) != 384:
+        raise ValueError("MiniLM vector size must be 384")
+except Exception as exc:
+    print(f"Embedding check failed [{type(exc).__name__}].")
+    raise

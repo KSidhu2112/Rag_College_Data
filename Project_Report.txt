@@ -1,3 +1,5 @@
+Historical original project brief. Credential-like values have been redacted. The current application uses local Ollama only; see README.md for current setup.
+
 RAG Chatbot for College Data
 
 You are an expert AI engineer. Build a full-stack RAG (Retrieval-Augmented Generation) chatbot system using my college data.
@@ -151,6 +153,6 @@ Now generate the complete implementation.
 
 
 
-GEN_AI=AIzaSyDD0fBsx5N8jOT6asX-1kpO3R7U2FeG6wY
+GEN_AI=[API KEY REDACTED]
 
-MOngo_uri=mongodb+srv://ksidhusidhu2112_db_user:X3U9W0YuL4u8c5su@cluster0.zo3tx15.mongodb.net/?appName=Cluster0
+MOngo_uri=[MONGODB URI REDACTED]

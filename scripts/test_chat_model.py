@@ -1,19 +1,22 @@
+"""Verify the configured local Ollama chat model."""
+
 import os
-from langchain_google_genai import ChatGoogleGenerativeAI
+
 from dotenv import load_dotenv
+from langchain_ollama import ChatOllama
 
-load_dotenv(dotenv_path="backend/.env")
-api_key = os.getenv("GOOGLE_API_KEY")
+load_dotenv("backend/.env")
+model_name = os.getenv("MODEL_NAME", "llama3.2")
+base_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
 
-print("Testing ChatGoogleGenerativeAI...")
-# Try different forms of gemini-1.5-flash
-models = ["gemini-1.5-flash", "models/gemini-1.5-flash", "gemini-1.5-flash-latest"]
-
-for m in models:
-    try:
-        print(f"\nTesting {m}...")
-        llm = ChatGoogleGenerativeAI(model=m, google_api_key=api_key)
-        res = llm.invoke("Hello")
-        print(f"Success with {m}: {res.content}")
-    except Exception as e:
-        print(f"Failed with {m}: {e}")
+try:
+    response = ChatOllama(
+        model=model_name,
+        base_url=base_url,
+        temperature=0.2,
+        client_kwargs={"timeout": 120},
+    ).invoke("Reply with the single word ready.")
+    print(f"Ollama model {model_name} responded successfully.")
+    print(response.content)
+except Exception as exc:
+    print(f"Ollama check failed [{type(exc).__name__}]. Start Ollama and confirm the model is installed.")

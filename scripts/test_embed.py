@@ -1,18 +1,9 @@
-import os
-import google.generativeai as genai
-from dotenv import load_dotenv
+"""Standalone local MiniLM embedding check."""
 
-load_dotenv(dotenv_path="backend/.env")
-api_key = os.getenv("GOOGLE_API_KEY")
-genai.configure(api_key=api_key)
+from langchain_huggingface import HuggingFaceEmbeddings
 
-print("Testing embedding models...")
-models_to_test = ["models/gemini-embedding-001", "models/gemini-embedding-2-preview", "gemini-embedding-001"]
-
-for m in models_to_test:
-    try:
-        print(f"Testing {m}...")
-        genai.embed_content(model=m, content="Hello world")
-        print(f"Success with {m}!")
-    except Exception as e:
-        print(f"Failed with {m}: {e}")
+vector = HuggingFaceEmbeddings(
+    model_name="sentence-transformers/all-MiniLM-L6-v2"
+).embed_query("CVR College placement data")
+print(f"Generated a {len(vector)}-dimension local embedding.")
+assert len(vector) == 384

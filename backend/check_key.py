@@ -1,28 +1,22 @@
+"""Legacy diagnostic filename retained for checking local Ollama readiness."""
+
+import json
 import os
+import urllib.request
+
 from dotenv import load_dotenv
-import google.generativeai as genai
 
-load_dotenv()
+load_dotenv(os.path.join(os.path.dirname(__file__), ".env"))
+base_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/")
+model_name = os.getenv("MODEL_NAME", "llama3.2")
 
-def check_api_key():
-    api_key = os.getenv("GOOGLE_API_KEY")
-    if not api_key:
-        print("Error: GOOGLE_API_KEY not found in .env file.")
-        return False
-    
-    try:
-        genai.configure(api_key=api_key)
-        
-        # Try a simple generation with 'gemini-1.5-flash-latest'
-        model_name = 'gemini-1.5-flash'
-        print(f"Testing model: {model_name}")
-        model = genai.GenerativeModel(model_name)
-        response = model.generate_content("Say 'API key is working!'")
-        print(f"Success! API Response: {response.text}")
-        return True
-    except Exception as e:
-        print(f"Error: API Key test failed: {str(e)}")
-        return False
-
-if __name__ == "__main__":
-    check_api_key()
+try:
+    with urllib.request.urlopen(f"{base_url}/api/tags", timeout=4) as response:
+        models = json.loads(response.read().decode("utf-8")).get("models", [])
+    installed = any(
+        item.get("name") == model_name or item.get("name", "").startswith(f"{model_name}:")
+        for item in models
+    )
+    print(f"Ollama available: yes; {model_name} installed: {'yes' if installed else 'no'}")
+except Exception as exc:
+    print(f"Ollama readiness check failed [{type(exc).__name__}].")
